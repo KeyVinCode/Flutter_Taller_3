@@ -37,6 +37,8 @@ $$;
 -- ----------------------------------------------------------------------------
 -- Se usa OVERRIDING SYSTEM VALUE para garantizar exactamente id = 1, que es
 -- el valor por defecto de NEON_USUARIO_ID en la app.
+-- password_hash es solo un marcador heredado del esquema: Neon Auth gestiona
+-- las credenciales en el esquema neon_auth, no en esta columna.
 INSERT INTO public.usuarios (id, nombre, email, password_hash)
 OVERRIDING SYSTEM VALUE
 VALUES (

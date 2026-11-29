@@ -184,6 +184,19 @@ La Data API necesita un JWT con el claim:
 https://ep-xxxxx.neonauth.us-east-2.aws.neon.build/neondb/auth
 ```
 
+### Dónde se asigna la contraseña
+
+La columna `public.usuarios.password_hash` **no la usa Neon Auth**. Puedes
+dejarla con `no-auth` o `demo-sin-login`; escribir una contraseña o un hash ahí
+no habilita el inicio de sesión.
+
+Neon Auth guarda las credenciales en el esquema `neon_auth`. Para asignar una
+contraseña:
+
+- Si el usuario ya existe y no tiene contraseña, elimínalo en
+  **Auth → Users → Delete user** y créalo de nuevo con `sign-up/email`.
+- Si ya tiene contraseña, no lo borres: usa `sign-in/email` directamente.
+
 ### Crear un usuario de prueba
 
 En PowerShell:
@@ -210,7 +223,13 @@ try {
 }
 ```
 
-Si el usuario ya existe, sáltate el registro y pasa al inicio de sesión.
+`sign-up/email` es el paso que guarda la contraseña. Si el correo ya existe,
+responde `USER_ALREADY_EXISTS`; en ese caso elimina el usuario en Neon Auth y
+vuelve a ejecutar el registro, o usa otro correo. La contraseña debe tener entre
+8 y 128 caracteres.
+
+Si el usuario ya existe y ya tiene contraseña, sáltate el registro y pasa al
+inicio de sesión.
 
 ### Iniciar sesión y copiar el JWT
 
