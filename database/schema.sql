@@ -42,3 +42,7 @@ CREATE TABLE eventos (
 
 CREATE INDEX idx_eventos_usuario_fecha ON eventos (usuario_id, fecha_inicio);
 CREATE INDEX idx_eventos_categoria     ON eventos (categoria_id);
+
+-- Después de crear el esquema y habilitar la Data API en Neon, ejecuta
+-- database/neon_setup.sql para crear el usuario demo, las categorías, los
+-- permisos del rol `authenticated` y las políticas RLS de demostración.

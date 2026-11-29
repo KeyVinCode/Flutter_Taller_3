@@ -266,6 +266,9 @@ usuario se obtienen de `SesionActual`, que hasta que exista login los lee de `--
 
 ### Configurar y usar
 
+> Para crear la base desde cero, habilitar la Data API y obtener el JWT, sigue
+> la guía paso a paso: [`docs/neon-setup.md`](docs/neon-setup.md).
+
 ```powershell
 # Web (Windows PowerShell: todo en una sola línea)
 flutter run -d chrome --dart-define=NEON_DATA_API_URL=https://tu-endpoint-postgrest --dart-define=NEON_ACCESS_TOKEN=tu-jwt --dart-define=NEON_USUARIO_ID=1
