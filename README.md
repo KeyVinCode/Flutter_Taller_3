@@ -29,28 +29,52 @@ Alcance funcional:
 
 | Componente | Estado | Observaciones |
 | --- | --- | --- |
-| Estructura Clean Architecture (`lib/`) | ✅ Lista | Encarpetado completo del taller, con `.gitkeep` en carpetas vacías |
+| Estructura Clean Architecture (`lib/`) | ✅ Lista | Encarpetado completo del taller con las capas y features requeridos |
 | Proyecto Flutter (Android + Web) | ✅ Listo | Proyecto y targets Android/Web creados |
 | Capa `domain` (entidades, contratos, casos de uso) | ✅ Implementado | Entidades, contratos y casos de uso de eventos y categorías |
-| Puente PostgREST (cliente, datasource y models) | ✅ Implementado | Usa JWT externo; falta configurar/desplegar la API y sus permisos |
+| Puente PostgREST (cliente, datasource y models) | ✅ Implementado | Cliente HTTP, datasource, modelos y repositorio listos; la URL y el JWT se inyectan al compilar |
 | Capa `presentation` (bloc, pages, widgets) | ✅ Implementado | Bloc, formulario crear/editar, filtros por fecha/estado/prioridad, borrado con confirmación y snackbars |
 | Tema y widgets reutilizables | ✅ Implementado | `AppTheme`, `PlannerCalendar`, `EventCard`, estados de carga/error/vacío, chips y editor de eventos |
-| Esquema SQL en Neon | ⏳ Pendiente | Responsable: Tech Lead / DevOps |
-| API REST desplegada | ⏳ Pendiente | — |
-| Build Web desplegada | ⏳ Pendiente | — |
+| Pruebas automatizadas | ✅ 58 pruebas | `flutter analyze` sin errores y `flutter test` con la suite completa aprobada |
+| Scripts SQL de Neon | ✅ Incluidos y operativos | `database/schema.sql` y `database/neon_setup.sql`; la prueba desde la APK confirmó el esquema |
+| Neon Data API / PostgREST | ✅ Habilitada | URL documentada; crear, editar y listar validados desde la APK contra Neon; falta probar eliminación |
+| Build Web y APK release | ⏳ Parcial | APK probada contra Neon; `build/web/` aún no se compila ni publica |
 
 ---
 
-## 🔗 Enlaces de despliegue
+## 🔗 Enlaces y estado de despliegue
 
-<!-- Reemplaza cada valor entre <> cuando el despliegue esté disponible -->
+Hay **dos despliegues independientes**; no son lo mismo:
 
-| Recurso | URL | Estado |
+- **Frontend Web (Flutter):** la interfaz compilada con `flutter build web`. Se
+  publica en un hosting estático (Firebase Hosting, Netlify, Vercel, GitHub Pages,
+  etc.) y es la URL que abre el usuario en el navegador.
+- **Backend / Neon Data API:** PostgreSQL Serverless más la API REST que Neon
+  expone sobre las tablas. La app Flutter —tanto Web como Android— consume esa API
+  por HTTPS con `NEON_DATA_API_URL` y un JWT. **Neon no publica la interfaz Flutter.**
+
+```
+Flutter Web / Android ── HTTPS + JWT ──> Neon Data API / PostgREST ──> PostgreSQL
+```
+
+| Recurso | Enlace / configuración | Estado |
 | --- | --- | --- |
-| 🌐 Web (Flutter Web) | `https://<tu-app>.web.app` | ⏳ Pendiente |
-| 🔌 Neon Data API / PostgREST | `https://<endpoint-postgrest>` | ⏳ Pendiente |
-| 🗄️ Consola Neon | `https://console.neon.tech/app/projects/<project-id>` | ⏳ Pendiente |
-| 📦 Repositorio | `https://github.com/KeyVinCode/Flutter_Taller_3` |
+| 📦 Repositorio | [KeyVinCode/Flutter_Taller_3](https://github.com/KeyVinCode/Flutter_Taller_3) | ✅ Disponible |
+| 🌐 Frontend Web (Flutter) | Pendiente de publicar `build/web/` en un hosting estático | ⏳ Pendiente |
+| 🔌 Backend / Neon Data API | [Endpoint de la API](https://ep-proud-boat-be6c2w0s.apirest.c-9.us-east-2.aws.neon.tech/neondb/rest/v1); se inyecta con `--dart-define=NEON_DATA_API_URL=...` | ✅ Habilitada; sin JWT responde `401` |
+| 🗄️ Consola Neon | [console.neon.tech](https://console.neon.tech) | ✅ Acceso |
+| 📱 APK release | `build/app/outputs/flutter-apk/app-release.apk` | ✅ Generada y probada; regenerar con JWT fresco antes de entregar |
+
+| Dato | Dónde se obtiene | Para qué sirve |
+| --- | --- | --- |
+| `NEON_DATA_API_URL` | Neon Console → **Postgres database → Data API** | URL raíz que consume `PostgrestClient`; la app añade `/eventos` y `/categorias` |
+| `NEON_ACCESS_TOKEN` | Neon Auth / inicio de sesión | JWT temporal enviado como `Authorization: Bearer ...`; caduca en minutos |
+| URL de la Web | Hosting donde subas `build/web/` | Abrir la interfaz Flutter en el navegador |
+
+> `NEON_DATA_API_URL` **no** es la URL de la Web ni una cadena `postgresql://`.
+> Tiene una forma parecida a `https://ep-xxxxx.apirest...neon.tech/neondb/rest/v1`.
+> No pegues JWT, contraseñas ni cadenas de conexión en este README ni en el
+> repositorio.
 
 ---
 
@@ -59,7 +83,7 @@ Alcance funcional:
 | Rol | Aprendiz | Rama | Responsabilidad técnica |
 | --- | --- | --- | --- |
 | 1. Tech Lead / DevOps | `Kevin D. Patiño` | `develop` y `release/*` | Configuración del repo, protección de ramas, revisión de PR y despliegue del esquema SQL en Neon |
-| 2. Backend & Data Engineer | `Camila Tobon` | `feature/neon-datasource` | Tablas en Neon, API REST (PostgREST/FastAPI), `data/datasources` y `data/models` |
+| 2. Backend & Data Engineer | `Camila Tobon` | `feature/database` | Tablas en Neon, Neon Data API/PostgREST, `data/datasources` y `data/models` |
 | 3. Domain Architect | `Yilma López` | `feature/domain-layer` | Entidades `Evento` y `Categoria`, contratos de repositorio y casos de uso |
 | 4. UI/UX & Core Widgets | `Sebastian Taborda` | `feature/ui-components` | `ThemeData`, widgets reutilizables, calendario interactivo y tarjetas de eventos |
 | 5. State & Integration Dev | `Valery Vergara` | `feature/presentation-logic` | Bloc/Provider, pantallas (`pages/`) e inyección de dependencias con `get_it` |
@@ -70,7 +94,7 @@ Alcance funcional:
 
 | Capa / Área | Tecnología | Uso |
 | --- | --- | --- |
-| Framework | Flutter `>= 3.24` (Dart `>= 3.5`) | UI multiplataforma (Android y Web) |
+| Framework | Flutter 3.50.1 / Dart 3.14.0 (SDK `^3.13.5`) | UI multiplataforma (Android y Web) |
 | Gestión de estado | `flutter_bloc` | Eventos, estados inmutables y `BlocListener` para feedback |
 | Inyección de dependencias | `get_it` | Registra sesión, cliente, datasource, repositorio, casos de uso y bloc |
 | Cliente HTTP | `http` | Consumo de PostgREST |
@@ -78,8 +102,10 @@ Alcance funcional:
 | Backend | Neon Data API (PostgREST) | Acceso REST a PostgreSQL con JWT y RLS |
 | Base de datos | Neon · PostgreSQL Serverless | Persistencia de eventos y categorías |
 
-> Ninguna credencial de Neon se almacena en el cliente: la app solo conoce la URL
-> pública de la API (`NeonDataApiConfig.baseUrl`).
+> La URL pública de la API se documenta en este README y se inyecta al compilar con
+> `--dart-define=NEON_DATA_API_URL=...`; el JWT `NEON_ACCESS_TOKEN` no se versiona.
+> La contraseña de PostgreSQL no se usa ni se almacena en Flutter.
+> `NeonDataApiConfig.baseUri` solo contiene la URL pública de la API.
 
 ---
 
@@ -156,12 +182,32 @@ La capa visual vive en `core/theme`, `core/constants`, `core/utils` y
 `flutter_localizations` y expone `PlannerApp(home: ...)` para inyectar la pantalla
 inicial en pruebas.
 
+### Icono de la aplicación
+
+El icono representa una agenda (calendario con filas de tareas y check) y usa el
+índigo de `AppColors.primary`. La fuente editable del diseño es
+`tool/generate_app_icons.py`; el script genera el icono base
+`assets/icon/app_icon.png`. Android incluye versiones por densidad y un icono
+adaptativo (`mipmap-anydpi-v26/ic_launcher.xml` + `drawable-*/ic_launcher_foreground.png`),
+y Web/PWA usa los archivos de `web/icons/`.
+
+Para regenerar todos los tamaños después de cambiar el diseño:
+
+```bash
+pip install Pillow
+python tool/generate_app_icons.py
+```
+
 ### Pruebas de la capa visual
 
 ```bash
 flutter analyze
 flutter test
 ```
+
+> Con Flutter 3.50.1, `flutter analyze` reporta 22 avisos `info` de deprecación
+> de `package:flutter/material.dart`; no hay errores. En CI usa
+> `flutter analyze --no-fatal-infos` si el pipeline no debe fallar por avisos.
 
 `test/widget_test.dart` valida el arranque con un repositorio falso.
 `test/features/planner/presentation/widgets/planner_widgets_test.dart` cubre
@@ -304,7 +350,7 @@ código y detalles; una respuesta sin JWT se rechaza antes de hacer la petición
 
 ### Requisitos previos
 
-- Flutter SDK `>= 3.24` con Dart `>= 3.5` (`flutter doctor` sin errores críticos).
+- Flutter 3.50.1 con Dart 3.14.0; el `pubspec.yaml` exige Dart `^3.13.5` (`flutter doctor` sin errores críticos).
 - Android Studio / SDK de Android para emulador o dispositivo.
 - Chrome para el target web.
 - Acceso al repositorio y a la base de datos en Neon.
@@ -312,7 +358,8 @@ código y detalles; una respuesta sin JWT se rechaza antes de hacer la petición
 ### Creación del proyecto (solo Android y Web)
 
 ```bash
-flutter create --platforms=android,web --org com.sena.planner .
+# Solo para recrear el proyecto desde cero en un directorio vacío
+flutter create --platforms=android,web --org com.example --project-name actividad_8flutter .
 flutter pub get
 ```
 
@@ -328,6 +375,14 @@ flutter run -d android --dart-define=NEON_DATA_API_URL=https://tu-endpoint-postg
 flutter build web --release --dart-define=NEON_DATA_API_URL=https://tu-endpoint-postgrest --dart-define=NEON_ACCESS_TOKEN=tu-jwt --dart-define=NEON_USUARIO_ID=1
 flutter build apk --release --dart-define=NEON_DATA_API_URL=https://tu-endpoint-postgrest --dart-define=NEON_ACCESS_TOKEN=tu-jwt --dart-define=NEON_USUARIO_ID=1
 ```
+
+El APK release se genera en `build/app/outputs/flutter-apk/app-release.apk` y la
+build web en `build/web/`. El JWT caduca: genera uno nuevo justo antes de compilar
+la entrega y no lo guardes en el repositorio.
+
+> El bloque `release` de `android/app/build.gradle.kts` todavía usa la firma de
+> depuración. Para una entrega publicable, configura `key.properties` y un keystore
+> fuera del repositorio; no subas la llave ni sus contraseñas.
 
 Si ejecutas solo `flutter run` sin `--dart-define`, la aplicación se detiene al crear
 `EventoBloc` con `ApiConfigurationException: Falta NEON_DATA_API_URL`. Es una validación
@@ -366,8 +421,11 @@ en un archivo compartido del repositorio.
 
 ### Ramas del taller
 
-`feature/neon-datasource` · `feature/domain-layer` · `feature/ui-components` ·
-`feature/presentation-logic`
+`feature/database` · `feature/domain-layer` · `feature/ui-components` ·
+`feature/presentation-logic` · `feature/alcance-taller-3`
+
+Tags existentes: `v0.1.0` y `v0.2.0`. El cierre de esta entrega se etiqueta como
+`v1.0.0` después de fusionar `release/v1.0` en `main`.
 
 ### Flujo resumido
 
@@ -378,19 +436,24 @@ git checkout -b feature/nombre-tarea
 # ... desarrollo ...
 git push -u origin feature/nombre-tarea   # abrir PR hacia develop
 
-# Cierre de fase
+# Cierre de fase: crear release y abrir PR hacia main (nunca push directo a main)
 git checkout -b release/v1.0 develop
+git push -u origin release/v1.0
+
+# Tras aprobar y fusionar el PR release/v1.0 -> main:
 git checkout main
-git merge --no-ff release/v1.0
+git pull origin main
 git tag -a v1.0.0 -m "Primera versión estable"
-git push origin main --tags
+git push origin v1.0.0
+
+# Sincroniza también develop con la release mediante otro PR release/v1.0 -> develop
 ```
 
 ---
 
 ## 📝 Convenciones de código
 
-- **Archivos y carpetas:** `snake_case` (`evento_form_page.dart`, `planner_bloc.dart`).
+- **Archivos y carpetas:** `snake_case` (`evento_form_page.dart`, `evento_bloc.dart`).
 - **Clases:** `PascalCase` (`Evento`, `CategoriaModel`, `CrearEvento`).
 - **Variables y métodos:** `camelCase`.
 - **Sufijos por capa:** `Model` (data), nombre de acción (domain), `Bloc`/`Event`/`State` (presentation).
@@ -404,16 +467,22 @@ git push origin main --tags
 - [X] Proyecto Flutter creado únicamente con plataformas `android` y `web`.
 - [X] Estructura de carpetas idéntica al encarpetado del taller.
 - [X] Entidades `Evento` y `Categoria` sin dependencias de Flutter ni de la base de datos.
-- [ ] Contrato `AgendaRepository` en `domain/repositories` e implementación en `data/repositories`.
-- [ ] Casos de uso `CrearEvento`, `ListarEventos`, `ActualizarEvento`, `EliminarEvento`.
-- [ ] Campos `estado` y `prioridad` persistidos y filtrables desde la agenda.
-- [ ] `models` con `fromJson` / `toJson`.
-- [ ] Inyección de dependencias con `get_it` registrada en un único punto.
-- [ ] `ThemeData` propio, calendario interactivo y tarjetas de eventos.
-- [ ] Esquema SQL creado en Neon y API REST desplegada.
-- [ ] Build web publicada y APK generado.
+- [X] Contrato `AgendaRepository` en `domain/repositories` e implementación en `data/repositories`.
+- [X] Casos de uso `CrearEvento`, `ListarEventos`, `ActualizarEvento`, `EliminarEvento`.
+- [X] Campos `estado` y `prioridad` persistidos y filtrables desde la agenda.
+- [X] `models` con `fromJson` / `toJson`.
+- [X] Inyección de dependencias con `get_it` registrada en un único punto.
+- [X] `ThemeData` propio, calendario interactivo y tarjetas de eventos.
+- [X] `flutter analyze` sin errores (22 avisos `info` de deprecación del SDK) y `flutter test` con 58 pruebas aprobadas.
+- [X] Scripts SQL aplicados en Neon (validado con alta, edición y listado desde la APK).
+- [X] Neon Data API habilitada y URL real documentada; crear, editar y listar validado desde la APK; falta probar eliminación.
+- [ ] Build web publicada y URL real documentada.
+- [X] APK probada contra Neon (crear, editar y listar).
+- [ ] APK final regenerada con un JWT fresco.
 - [ ] `README.md` actualizado con los enlaces reales de API y Web.
-- [ ] Ramas `main`, `develop`, `release/v1.0` y tag `v1.0.0` creados; PRs aprobados por 2 compañeros.
+- [X] `.github/CODEOWNERS` con el Tech Lead (`@KeyVinCode`).
+- [ ] Ruleset/protección activa en `main`, `develop` y `release/*`; PRs con 2 aprobaciones.
+- [ ] Rama `release/v1.0` creada y fusionada a `main`; tag `v1.0.0` publicado.
 
 ---
 
@@ -426,6 +495,9 @@ git push origin main --tags
   políticas deben vincular `usuario_id` con un claim del JWT firmado por un proveedor confiable.
   Los filtros por usuario del cliente son conveniencia, no control de acceso.
 - No uses una clave `service_role`, contraseña de base de datos ni JWT privilegiado en la app.
+- En Web, un JWT inyectado con `--dart-define` queda dentro del bundle compilado.
+  Úsalo solo para la demo y con expiración corta; en producción implementa un flujo
+  de autenticación real y no incrustes tokens en el cliente.
 - Habilita CORS únicamente para el dominio de la app web.
 - No subir `*.env`, `key.properties`, `google-services.json` ni archivos de firma (ver `.gitignore`).
 

@@ -60,6 +60,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/build/
 
 # ------------------------------- Web / Deploy --------------------------------
 # La salida de `flutter build web` (build/web) ya queda cubierta por /build/.
@@ -77,6 +78,9 @@ coverage/
 !.env.example
 *.pem
 *.key
+# Cuerpos JSON locales de prueba (pueden contener email/contraseña).
+/body.json
+/login.json
 
 # ------------------------------ Android signing -----------------------------
 # Firma de la app y configuración local del SDK.
