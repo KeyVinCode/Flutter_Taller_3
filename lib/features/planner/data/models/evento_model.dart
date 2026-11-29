@@ -10,6 +10,8 @@ class EventoModel extends Evento {
     super.ubicacion,
     required super.fechaInicio,
     required super.fechaFin,
+    super.estado,
+    super.prioridad,
     super.createdAt,
     super.updatedAt,
   });
@@ -24,6 +26,8 @@ class EventoModel extends Evento {
       ubicacion: _asOptionalString(json['ubicacion'], 'ubicacion'),
       fechaInicio: _asDateTime(json['fecha_inicio'], 'fecha_inicio'),
       fechaFin: _asDateTime(json['fecha_fin'], 'fecha_fin'),
+      estado: EstadoEvento.desdeDb(json['estado']),
+      prioridad: PrioridadEvento.desdeDb(json['prioridad']),
       createdAt: _asOptionalDateTime(json['created_at'], 'created_at'),
       updatedAt: _asOptionalDateTime(json['updated_at'], 'updated_at'),
     );
@@ -39,6 +43,8 @@ class EventoModel extends Evento {
       ubicacion: evento.ubicacion,
       fechaInicio: evento.fechaInicio,
       fechaFin: evento.fechaFin,
+      estado: evento.estado,
+      prioridad: evento.prioridad,
       createdAt: evento.createdAt,
       updatedAt: evento.updatedAt,
     );
@@ -53,6 +59,8 @@ class EventoModel extends Evento {
     'ubicacion': ubicacion,
     'fecha_inicio': fechaInicio.toUtc().toIso8601String(),
     'fecha_fin': fechaFin.toUtc().toIso8601String(),
+    'estado': estado.dbValue,
+    'prioridad': prioridad.dbValue,
     'created_at': createdAt?.toUtc().toIso8601String(),
     'updated_at': updatedAt?.toUtc().toIso8601String(),
   };
@@ -65,6 +73,8 @@ class EventoModel extends Evento {
     'ubicacion': ubicacion,
     'fecha_inicio': fechaInicio.toUtc().toIso8601String(),
     'fecha_fin': fechaFin.toUtc().toIso8601String(),
+    'estado': estado.dbValue,
+    'prioridad': prioridad.dbValue,
   };
 
   Map<String, Object?> toUpdateJson() => {

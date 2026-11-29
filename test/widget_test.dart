@@ -67,7 +67,4 @@ class _RepositorioAgendaFalso implements AgendaRepository {
   @override
   Future<List<Categoria>> listarCategorias({required int usuarioId}) async =>
       const <Categoria>[];
-
-  @override
-  Future<Categoria> crearCategoria(Categoria categoria) async => categoria;
 }

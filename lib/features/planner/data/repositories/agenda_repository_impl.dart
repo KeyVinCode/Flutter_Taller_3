@@ -9,7 +9,6 @@ import '../../domain/entities/categoria.dart';
 import '../../domain/entities/evento.dart';
 import '../../domain/repositories/agenda_repository.dart';
 import '../datasources/planner_remote_data_source.dart';
-import '../models/categoria_model.dart';
 import '../models/evento_model.dart';
 
 class AgendaRepositoryImpl implements AgendaRepository {
@@ -66,14 +65,6 @@ class AgendaRepositoryImpl implements AgendaRepository {
       );
       return List<Categoria>.of(categorias);
     });
-  }
-
-  @override
-  Future<Categoria> crearCategoria(Categoria categoria) {
-    return _manejarErrores(
-      () =>
-          remoteDataSource.crearCategoria(CategoriaModel.fromEntity(categoria)),
-    );
   }
 
   Future<T> _manejarErrores<T>(Future<T> Function() operation) async {

@@ -2,7 +2,6 @@ import 'package:actividad_8flutter/features/planner/domain/entities/categoria.da
 import 'package:actividad_8flutter/features/planner/domain/entities/evento.dart';
 import 'package:actividad_8flutter/features/planner/domain/repositories/agenda_repository.dart';
 import 'package:actividad_8flutter/features/planner/domain/usecases/actualizar_evento.dart';
-import 'package:actividad_8flutter/features/planner/domain/usecases/crear_categoria.dart';
 import 'package:actividad_8flutter/features/planner/domain/usecases/crear_evento.dart';
 import 'package:actividad_8flutter/features/planner/domain/usecases/eliminar_evento.dart';
 import 'package:actividad_8flutter/features/planner/domain/usecases/listar_categorias.dart';
@@ -79,12 +78,6 @@ class _FakeAgendaRepository implements AgendaRepository {
   Future<List<Categoria>> listarCategorias({required int usuarioId}) async {
     llamadas.add('listarCategorias');
     return const <Categoria>[Categoria(id: 1, usuarioId: 1, nombre: 'Trabajo')];
-  }
-
-  @override
-  Future<Categoria> crearCategoria(Categoria categoria) async {
-    llamadas.add('crearCategoria');
-    return categoria;
   }
 }
 
@@ -253,27 +246,6 @@ void main() {
     test('rechaza un usuario inválido', () async {
       await expectLater(
         ListarCategorias(repository)(usuarioId: 0),
-        throwsArgumentError,
-      );
-      expect(repository.llamadas, isEmpty);
-    });
-  });
-
-  group('CrearCategoria', () {
-    test('delega en el repositorio cuando el nombre es válido', () async {
-      const categoria = Categoria(usuarioId: 1, nombre: 'Personal');
-
-      final resultado = await CrearCategoria(repository)(categoria);
-
-      expect(resultado, same(categoria));
-      expect(repository.llamadas, ['crearCategoria']);
-    });
-
-    test('rechaza un nombre vacío', () async {
-      await expectLater(
-        CrearCategoria(repository)(
-          const Categoria(usuarioId: 1, nombre: '   '),
-        ),
         throwsArgumentError,
       );
       expect(repository.llamadas, isEmpty);

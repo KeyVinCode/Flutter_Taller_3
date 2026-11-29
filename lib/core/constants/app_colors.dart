@@ -30,7 +30,7 @@ class AppColors {
     Color(0xFF3949AB), // Índigo — general
     Color(0xFF00897B), // Verde azulado — trabajo
     Color(0xFFD81B60), // Rosa — personal
-    Color(0xFFEF6C00), // Naranja — recordatorios
+    Color(0xFFEF6C00), // Naranja — prioridad
     Color(0xFF6A1B9A), // Púrpura — estudio
     Color(0xFF1565C0), // Azul — reuniones
     Color(0xFF2E7D32), // Verde — salud

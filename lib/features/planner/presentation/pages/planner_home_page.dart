@@ -188,6 +188,8 @@ class _ContenidoEventos extends StatefulWidget {
 
 class _ContenidoEventosState extends State<_ContenidoEventos> {
   DateTime? _diaSeleccionado;
+  EstadoEvento? _estadoFiltro;
+  PrioridadEvento? _prioridadFiltro;
 
   void _alternarDia(DateTime dia) {
     final actual = _diaSeleccionado;
@@ -198,6 +200,15 @@ class _ContenidoEventosState extends State<_ContenidoEventos> {
   }
 
   void _verTodos() => setState(() => _diaSeleccionado = null);
+
+  bool get _hayFiltros => _estadoFiltro != null || _prioridadFiltro != null;
+
+  void _limpiarFiltros() {
+    setState(() {
+      _estadoFiltro = null;
+      _prioridadFiltro = null;
+    });
+  }
 
   void _cambiarMes(DateTime mes) {
     final normalizado = DateFormatters.inicioDeMes(mes);
@@ -263,9 +274,17 @@ class _ContenidoEventosState extends State<_ContenidoEventos> {
   @override
   Widget build(BuildContext context) {
     final dia = _diaSeleccionado;
-    final visibles = dia == null
+    final eventosDelDia = dia == null
         ? widget.eventos
         : PlannerCalendar.eventosDelDia(widget.eventos, dia);
+    final visibles = eventosDelDia
+        .where(
+          (evento) =>
+              (_estadoFiltro == null || evento.estado == _estadoFiltro) &&
+              (_prioridadFiltro == null ||
+                  evento.prioridad == _prioridadFiltro),
+        )
+        .toList(growable: false);
 
     return CustomScrollView(
       slivers: [
@@ -302,6 +321,14 @@ class _ContenidoEventosState extends State<_ContenidoEventos> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                _FiltrosAgenda(
+                  estado: _estadoFiltro,
+                  prioridad: _prioridadFiltro,
+                  onEstado: (estado) => setState(() => _estadoFiltro = estado),
+                  onPrioridad: (prioridad) =>
+                      setState(() => _prioridadFiltro = prioridad),
+                ),
+                const SizedBox(height: 16),
                 SectionHeader(
                   titulo: dia == null ? 'Próximos eventos' : 'Eventos del día',
                   subtitulo: dia == null
@@ -321,6 +348,16 @@ class _ContenidoEventosState extends State<_ContenidoEventos> {
                                 'Crea tu primer evento y aparecerá en el '
                                 'calendario y en esta lista.',
                             icono: Icons.event_available_outlined,
+                          )
+                        : _hayFiltros
+                        ? EmptyState(
+                            titulo: 'Sin eventos con estos filtros',
+                            mensaje:
+                                'Cambia el estado o la prioridad para ver '
+                                'otros eventos.',
+                            icono: Icons.filter_alt_off_outlined,
+                            textoAccion: 'Limpiar filtros',
+                            onAccion: _limpiarFiltros,
                           )
                         : EmptyState(
                             titulo: 'Sin eventos este día',
@@ -364,6 +401,103 @@ class _ContenidoEventosState extends State<_ContenidoEventos> {
               },
             ),
           ),
+      ],
+    );
+  }
+}
+
+class _FiltrosAgenda extends StatelessWidget {
+  const _FiltrosAgenda({
+    required this.estado,
+    required this.prioridad,
+    required this.onEstado,
+    required this.onPrioridad,
+  });
+
+  final EstadoEvento? estado;
+  final PrioridadEvento? prioridad;
+  final ValueChanged<EstadoEvento?> onEstado;
+  final ValueChanged<PrioridadEvento?> onPrioridad;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _FilaFiltro<EstadoEvento>(
+          label: 'Estado',
+          seleccionado: estado,
+          opciones: EstadoEvento.values,
+          etiqueta: (valor) => valor.etiqueta,
+          onSeleccionado: onEstado,
+        ),
+        const SizedBox(height: 8),
+        _FilaFiltro<PrioridadEvento>(
+          label: 'Prioridad',
+          seleccionado: prioridad,
+          opciones: PrioridadEvento.values,
+          etiqueta: (valor) => valor.etiqueta,
+          onSeleccionado: onPrioridad,
+        ),
+      ],
+    );
+  }
+}
+
+class _FilaFiltro<T> extends StatelessWidget {
+  const _FilaFiltro({
+    required this.label,
+    required this.seleccionado,
+    required this.opciones,
+    required this.etiqueta,
+    required this.onSeleccionado,
+  });
+
+  final String label;
+  final T? seleccionado;
+  final List<T> opciones;
+  final String Function(T opcion) etiqueta;
+  final ValueChanged<T?> onSeleccionado;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 72,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              label,
+              style: textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              ChoiceChip(
+                label: const Text('Todos'),
+                selected: seleccionado == null,
+                visualDensity: VisualDensity.compact,
+                onSelected: (_) => onSeleccionado(null),
+              ),
+              for (final opcion in opciones)
+                ChoiceChip(
+                  label: Text(etiqueta(opcion)),
+                  selected: seleccionado == opcion,
+                  visualDensity: VisualDensity.compact,
+                  onSelected: (_) => onSeleccionado(opcion),
+                ),
+            ],
+          ),
+        ),
       ],
     );
   }

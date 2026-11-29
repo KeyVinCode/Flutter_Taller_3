@@ -70,11 +70,6 @@ class PlannerRemoteDataSource {
     return _asRows(rows).map(CategoriaModel.fromJson).toList(growable: false);
   }
 
-  Future<CategoriaModel> crearCategoria(CategoriaModel categoria) async {
-    final result = await client.post('categorias', categoria.toInsertJson());
-    return CategoriaModel.fromJson(_asSingleRow(result));
-  }
-
   List<Map<String, dynamic>> _asRows(dynamic result) {
     if (result is! List) {
       throw const FormatException('La API debía devolver una lista de filas.');

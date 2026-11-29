@@ -11,15 +11,15 @@ persistencia en **Neon (PostgreSQL Serverless)** y trabajo colaborativo mediante
 
 ## 📌 Descripción
 
-**Planner** permite gestionar una agenda personal y compartida: crear, editar,
-listar y eliminar eventos, clasificarlos por categorías y consultarlos en un
-calendario interactivo. La aplicación se ejecuta en **Android** y **Web**
-(las únicas plataformas habilitadas para el taller).
+**Planner** permite gestionar una agenda personal: crear, editar, listar y
+eliminar eventos, clasificarlos por categorías y consultarlos en un calendario
+interactivo. La aplicación se ejecuta en **Android** y **Web** (las únicas
+plataformas habilitadas para el taller).
 
 Alcance funcional:
 
-- Crear, actualizar y eliminar eventos (título, descripción, fecha/hora, categoría, recordatorio).
-- Visualizar los eventos en un calendario mensual y en un listado.
+- Crear, actualizar y eliminar eventos (título, descripción, fecha/hora, categoría, estado y prioridad).
+- Visualizar los eventos en un calendario mensual y en un listado filtrable por fecha, estado y prioridad.
 - Organizar los eventos por categorías con color identificador.
 - Sincronizar la información con la base de datos en Neon a través de una API REST.
 
@@ -33,7 +33,7 @@ Alcance funcional:
 | Proyecto Flutter (Android + Web) | ✅ Listo | Proyecto y targets Android/Web creados |
 | Capa `domain` (entidades, contratos, casos de uso) | ✅ Implementado | Entidades, contratos y casos de uso de eventos y categorías |
 | Puente PostgREST (cliente, datasource y models) | ✅ Implementado | Usa JWT externo; falta configurar/desplegar la API y sus permisos |
-| Capa `presentation` (bloc, pages, widgets) | ✅ Implementado | Bloc, formulario crear/editar, filtro mensual, borrado con confirmación y snackbars |
+| Capa `presentation` (bloc, pages, widgets) | ✅ Implementado | Bloc, formulario crear/editar, filtros por fecha/estado/prioridad, borrado con confirmación y snackbars |
 | Tema y widgets reutilizables | ✅ Implementado | `AppTheme`, `PlannerCalendar`, `EventCard`, estados de carga/error/vacío, chips y editor de eventos |
 | Esquema SQL en Neon | ⏳ Pendiente | Responsable: Tech Lead / DevOps |
 | API REST desplegada | ⏳ Pendiente | — |
@@ -50,7 +50,7 @@ Alcance funcional:
 | 🌐 Web (Flutter Web) | `https://<tu-app>.web.app` | ⏳ Pendiente |
 | 🔌 Neon Data API / PostgREST | `https://<endpoint-postgrest>` | ⏳ Pendiente |
 | 🗄️ Consola Neon | `https://console.neon.tech/app/projects/<project-id>` | ⏳ Pendiente |
-| 📦 Repositorio | `https://github.com/<organizacion>/<repositorio>` | ⏳ Pendiente |
+| 📦 Repositorio | `https://github.com/KeyVinCode/Flutter_Taller_3` |
 
 ---
 
@@ -79,7 +79,7 @@ Alcance funcional:
 | Base de datos | Neon · PostgreSQL Serverless | Persistencia de eventos y categorías |
 
 > Ninguna credencial de Neon se almacena en el cliente: la app solo conoce la URL
-> pública de la API (`ApiConstants.baseUrl`).
+> pública de la API (`NeonDataApiConfig.baseUrl`).
 
 ---
 
@@ -91,14 +91,17 @@ El proyecto se organiza en tres capas con dependencias unidireccionales:
 ```
 lib/
 ├── core/
-│   ├── constants/        # URLs de API, claves, rutas
+│   ├── constants/        # URLs de API, colores y tema
+│   ├── di/               # Registro de dependencias con get_it
 │   ├── errors/           # Manejo de excepciones y Failures
-│   ├── network/          # Cliente HTTP (Dio/Http) y estado de red
+│   ├── network/          # Cliente HTTP (paquete http)
+│   ├── session/          # Usuario y JWT leídos de --dart-define
+│   ├── theme/            # Tema Material 3 claro/oscuro
 │   └── utils/            # Formateadores de fecha, validadores
 ├── features/
 │   └── planner/
 │       ├── data/
-│       │   ├── datasources/   # Conexión remota (API/Neon) y local (caché)
+│       │   ├── datasources/   # Conexión remota con Neon/PostgREST
 │       │   ├── models/        # Mapeo JSON <-> Entidad (fromJson / toJson)
 │       │   └── repositories/  # Implementación de los contratos de dominio
 │       ├── domain/
@@ -120,7 +123,7 @@ lib/
 | `presentation` | Bloc, pages y widgets | Consume casos de uso a través de `get_it` |
 
 **Flujo de una acción (ejemplo: crear evento):**
-`FormPage` → `PlannerBloc` → caso de uso → `AgendaRepository` (contrato)
+`FormPage` → `EventoBloc` → caso de uso → `AgendaRepository` (contrato)
 → `AgendaRepositoryImpl` → `PlannerRemoteDataSource` → API REST → Neon.
 
 `EventoModel` serializa el esquema SQL con `fromJson`/`toJson` y payloads separados para
@@ -142,8 +145,8 @@ La capa visual vive en `core/theme`, `core/constants`, `core/utils` y
 | `core/utils/color_utils.dart` | `colorCategoriaPorIndice` y `ColorEventoResolver` para asignar color por categoría |
 | `core/utils/date_formatters.dart` | Fechas y horas en `es_CO` (`mesesLargos`, `formatearFechaLarga`, rangos) |
 | `widgets/planner_calendar.dart` | Calendario mensual con inicio en lunes, navegación de mes, botón “Hoy”, puntos por día y selección controlada o autónoma |
-| `widgets/event_card.dart` | Tarjeta de evento con borde de color por categoría, horario, ubicación, categoría, estado y menú de acciones |
-| `widgets/category_chip.dart` / `widgets/event_status_chip.dart` | Etiquetas de categoría (color) y estado (programado, en curso, finalizado) |
+| `widgets/event_card.dart` | Tarjeta de evento con borde de color por categoría, horario, ubicación, categoría, estado, prioridad y menú de acciones |
+| `widgets/category_chip.dart` / `widgets/event_status_chip.dart` | Etiquetas de categoría (color), estado (pendiente/completado) y prioridad (baja/media/alta) |
 | `widgets/section_header.dart` | Encabezado de sección con icono, subtítulo y acción opcional |
 | `widgets/empty_state.dart` / `widgets/error_view.dart` / `widgets/loading_view.dart` | Estados vacío, error con reintento y carga |
 | `widgets/app_snackbar.dart` | Notificaciones `info`, `exito`, `error` y `advertencia` con contraste accesible |
@@ -178,13 +181,14 @@ crear/editar, confirmación de borrado, snackbars y navegación).
 | `core/utils/error_messages.dart` | Traduce errores del repositorio a mensajes amigables y sin detalles internos |
 | `presentation/bloc/evento_bloc.dart` | Carga con filtros, crear/actualizar/eliminar, recarga tras escrituras y estados de operación que conservan la lista |
 | `presentation/pages/planner_home_page.dart` | Calendario + listado, FAB “Nuevo evento”, edición desde la tarjeta, confirmación de borrado, snackbars y recarga por mes |
-| `presentation/pages/evento_form_page.dart` | Formulario crear/editar con `Validators`, selectores de fecha/hora, categorías y estado de envío |
-| `domain/usecases/listar_categorias.dart` / `crear_categoria.dart` | Casos de uso de categorías consumidos por el formulario y disponibles para pantallas futuras |
+| `presentation/pages/evento_form_page.dart` | Formulario crear/editar con `Validators`, selectores de fecha/hora, categorías, estado, prioridad y estado de envío |
+| `domain/usecases/listar_categorias.dart` | Caso de uso de categorías consumido por el formulario |
 
 El filtro mensual envía a PostgREST el rango del mes visible como **solapamiento**
 (`fecha_fin >= desde` y `fecha_inicio <= hasta`), de modo que un evento que comienza en un mes
-anterior y termina en el actual también se muestra. Al crear, editar o eliminar, el bloc recarga
-la agenda con el último filtro usado.
+anterior y termina en el actual también se muestra. Los filtros de **estado** y **prioridad** se
+aplican en la vista sobre los eventos del mes cargado. Al crear, editar o eliminar, el bloc recarga
+la agenda con el último filtro mensual usado.
 
 Los errores de escritura no reemplazan la pantalla con `ErrorView`: se emite
 `EventoOperacionFallida` conservando los eventos previos y el `BlocListener` muestra un snackbar.
@@ -234,10 +238,13 @@ contraseñas desde la app.
 | `descripcion` | `text` | Nulo permitido |
 | `ubicacion` | `varchar(200)` | Nulo permitido |
 | `fecha_inicio`, `fecha_fin` | `timestamp` | `NOT NULL`, `fecha_fin >= fecha_inicio` |
+| `estado` | `varchar(20)` | `NOT NULL`, `DEFAULT 'pendiente'`, valores `pendiente`/`completado` |
+| `prioridad` | `varchar(10)` | `NOT NULL`, `DEFAULT 'media'`, valores `baja`/`media`/`alta` |
 | `created_at`, `updated_at` | `timestamp` | `NOT NULL`, `DEFAULT now()` |
 
-El esquema actual no incluye `todo_el_dia` ni recordatorios. Las fechas se envían en UTC
-(ISO 8601) y se convierten al tipo `timestamp` de PostgreSQL.
+Si la tabla `eventos` ya existe en Neon, [`database/schema.sql`](database/schema.sql)
+incluye al final la sentencia `ALTER TABLE` para agregar `estado` y `prioridad`.
+Las fechas se envían en UTC (ISO 8601) y se convierten al tipo `timestamp` de PostgreSQL.
 
 ---
 
@@ -252,20 +259,25 @@ usuario se obtienen de `SesionActual`, que hasta que exista login los lee de `--
 | Operación | Recurso PostgREST | Comportamiento |
 | --- | --- | --- |
 | Listar eventos | `GET /eventos` | Filtra por usuario; si se envían fechas, devuelve los eventos que se **solapan** con el rango (para el filtro mensual) y opcionalmente filtra por categoría |
-| Crear evento | `POST /eventos` | Envía las columnas del esquema y recibe la fila creada |
-| Actualizar evento | `PATCH /eventos?id=eq.<id>&usuario_id=eq.<usuario>` | Actualiza campos y `updated_at` |
+| Crear evento | `POST /eventos` | Envía las columnas del esquema, incluidos `estado` y `prioridad`, y recibe la fila creada |
+| Actualizar evento | `PATCH /eventos?id=eq.<id>&usuario_id=eq.<usuario>` | Actualiza campos, `estado`, `prioridad` y `updated_at` |
 | Eliminar evento | `DELETE /eventos?id=eq.<id>&usuario_id=eq.<usuario>` | Elimina el evento del usuario |
 | Listar categorías | `GET /categorias` | Filtra por usuario |
-| Crear categoría | `POST /categorias` | Envía `usuario_id`, `nombre` y `color_hex` |
 
 ### Configurar y usar
 
-```bash
-flutter run -d chrome --dart-define=NEON_DATA_API_URL=https://<endpoint-postgrest> \
-  --dart-define=NEON_ACCESS_TOKEN=<jwt> --dart-define=NEON_USUARIO_ID=1
-flutter run -d android --dart-define=NEON_DATA_API_URL=https://<endpoint-postgrest> \
-  --dart-define=NEON_ACCESS_TOKEN=<jwt> --dart-define=NEON_USUARIO_ID=1
+```powershell
+# Web (Windows PowerShell: todo en una sola línea)
+flutter run -d chrome --dart-define=NEON_DATA_API_URL=https://tu-endpoint-postgrest --dart-define=NEON_ACCESS_TOKEN=tu-jwt --dart-define=NEON_USUARIO_ID=1
+
+# Android
+flutter run -d android --dart-define=NEON_DATA_API_URL=https://tu-endpoint-postgrest --dart-define=NEON_ACCESS_TOKEN=tu-jwt --dart-define=NEON_USUARIO_ID=1
 ```
+
+> `NEON_DATA_API_URL` es obligatoria y `NEON_ACCESS_TOKEN` también debe tener un JWT
+> válido para que el cliente pueda consultar PostgREST. `NEON_USUARIO_ID` es opcional
+> (por defecto `1`). Los `--dart-define` se aplican al compilar: si cambias alguno,
+> detén la ejecución y vuelve a lanzar `flutter run`; un hot reload no los actualiza.
 
 `NeonDataApiConfig.fromEnvironment()` lee la URL y `SesionActual` lee el usuario/token. Al
 integrar el proveedor de autenticación real, reemplaza `SesionActual.desdeEntorno` por la sesión
@@ -279,9 +291,9 @@ final client = PostgrestClient(
 final plannerDataSource = PlannerRemoteDataSource(client: client);
 ```
 
-El datasource ofrece `listarEventos`, `crearEvento`, `actualizarEvento`, `eliminarEvento`,
-`listarCategorias` y `crearCategoria`. Las respuestas de PostgREST se validan y sus errores
-se propagan con código y detalles; una respuesta sin JWT se rechaza antes de hacer la petición.
+El datasource ofrece `listarEventos`, `crearEvento`, `actualizarEvento`, `eliminarEvento`
+y `listarCategorias`. Las respuestas de PostgREST se validan y sus errores se propagan con
+código y detalles; una respuesta sin JWT se rechaza antes de hacer la petición.
 
 ---
 
@@ -303,17 +315,30 @@ flutter pub get
 
 ### Ejecución
 
-```bash
-flutter run -d chrome      # Web
-flutter run -d android     # Android
+```powershell
+# Web: sustituye los valores por los de tu proyecto Neon
+flutter run -d chrome --dart-define=NEON_DATA_API_URL=https://tu-endpoint-postgrest --dart-define=NEON_ACCESS_TOKEN=tu-jwt --dart-define=NEON_USUARIO_ID=1
 
-flutter build web --release
-flutter build apk --release
+# Android
+flutter run -d android --dart-define=NEON_DATA_API_URL=https://tu-endpoint-postgrest --dart-define=NEON_ACCESS_TOKEN=tu-jwt --dart-define=NEON_USUARIO_ID=1
+
+flutter build web --release --dart-define=NEON_DATA_API_URL=https://tu-endpoint-postgrest --dart-define=NEON_ACCESS_TOKEN=tu-jwt --dart-define=NEON_USUARIO_ID=1
+flutter build apk --release --dart-define=NEON_DATA_API_URL=https://tu-endpoint-postgrest --dart-define=NEON_ACCESS_TOKEN=tu-jwt --dart-define=NEON_USUARIO_ID=1
 ```
 
+Si ejecutas solo `flutter run` sin `--dart-define`, la aplicación se detiene al crear
+`EventoBloc` con `ApiConfigurationException: Falta NEON_DATA_API_URL`. Es una validación
+intencional de configuración, no un error del calendario ni del formulario.
+
 La URL de Neon Data API se configura mediante `--dart-define=NEON_DATA_API_URL=...`, como se
-describe en la sección del puente PostgREST. La URL es pública; no pases secretos ni tokens con
-`--dart-define`.
+describe en la sección del puente PostgREST. La URL es pública. El JWT de desarrollo también se
+pasa por `--dart-define=NEON_ACCESS_TOKEN=...` y no debe escribirse en el código, en el README ni
+en un archivo compartido del repositorio.
+
+> La cadena `postgresql://usuario:password@host/base` y las variables `PGUSER`/`PGPASSWORD` son
+> credenciales directas de PostgreSQL: sirven para `psql` o para un backend, **no** para Flutter.
+> `NEON_DATA_API_URL` debe ser la URL HTTPS del Data API y `NEON_ACCESS_TOKEN` debe ser un JWT;
+> nunca pases la contraseña de la base de datos a la aplicación.
 
 ---
 
@@ -373,11 +398,12 @@ git push origin main --tags
 
 ## ✅ Lista de verificación de entrega
 
-- [ ] Proyecto Flutter creado únicamente con plataformas `android` y `web`.
-- [ ] Estructura de carpetas idéntica al encarpetado del taller.
-- [ ] Entidades `Evento` y `Categoria` sin dependencias de Flutter ni de la base de datos.
-- [ ] Contrato `PlannerRepository` en `domain/repositories` e implementación en `data/repositories`.
+- [X] Proyecto Flutter creado únicamente con plataformas `android` y `web`.
+- [X] Estructura de carpetas idéntica al encarpetado del taller.
+- [X] Entidades `Evento` y `Categoria` sin dependencias de Flutter ni de la base de datos.
+- [ ] Contrato `AgendaRepository` en `domain/repositories` e implementación en `data/repositories`.
 - [ ] Casos de uso `CrearEvento`, `ListarEventos`, `ActualizarEvento`, `EliminarEvento`.
+- [ ] Campos `estado` y `prioridad` persistidos y filtrables desde la agenda.
 - [ ] `models` con `fromJson` / `toJson`.
 - [ ] Inyección de dependencias con `get_it` registrada en un único punto.
 - [ ] `ThemeData` propio, calendario interactivo y tarjetas de eventos.
@@ -399,20 +425,6 @@ git push origin main --tags
 - No uses una clave `service_role`, contraseña de base de datos ni JWT privilegiado en la app.
 - Habilita CORS únicamente para el dominio de la app web.
 - No subir `*.env`, `key.properties`, `google-services.json` ni archivos de firma (ver `.gitignore`).
-
----
-
-## 🛠️ Scripts auxiliares
-
-En la raíz del repositorio se incluyen dos scripts que regeneran el encarpetado.
-Deben ejecutarse solo sobre un proyecto vacío: no sobrescriben archivos existentes.
-
-| Script | Entorno | Comando |
-| --- | --- | --- |
-| `create_structure.sh` | Git Bash / WSL / Linux | `bash create_structure.sh` |
-| `create_structure.ps1` | Windows (PowerShell) | `powershell -ExecutionPolicy Bypass -File .\create_structure.ps1` |
-
-Opciones: `[ruta]` / `-BaseDir <ruta>` y `--no-gitkeep` / `-NoGitKeep`.
 
 ---
 

@@ -80,7 +80,7 @@ Future<void> _abrirFormulario(
 }
 
 void _pantallaGrande(WidgetTester tester) {
-  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.physicalSize = const Size(800, 1800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -146,7 +146,38 @@ void main() {
 
     expect(repositorio.ultimoCreado?.titulo, 'Nueva reunión');
     expect(repositorio.ultimoCreado?.categoriaId, 1);
+    expect(repositorio.ultimoCreado?.estado, EstadoEvento.pendiente);
+    expect(repositorio.ultimoCreado?.prioridad, PrioridadEvento.media);
     expect(find.text('Crear evento'), findsNothing);
+  });
+
+  testWidgets('guarda el estado y la prioridad seleccionados', (tester) async {
+    _pantallaGrande(tester);
+    await _abrirFormulario(
+      tester,
+      bloc: bloc,
+      listarCategorias: listarCategorias,
+    );
+
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'Evento prioritario',
+    );
+    await tester.tap(find.byKey(const ValueKey('estado-evento')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Completado').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('prioridad-evento')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alta').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Crear evento'));
+    await _procesarOperacion(tester);
+
+    expect(repositorio.ultimoCreado?.estado, EstadoEvento.completado);
+    expect(repositorio.ultimoCreado?.prioridad, PrioridadEvento.alta);
   });
 
   testWidgets('edita un evento conservando id y fecha de creación', (

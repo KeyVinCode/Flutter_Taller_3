@@ -4,7 +4,6 @@ import '../../features/planner/data/datasources/planner_remote_data_source.dart'
 import '../../features/planner/data/repositories/agenda_repository_impl.dart';
 import '../../features/planner/domain/repositories/agenda_repository.dart';
 import '../../features/planner/domain/usecases/actualizar_evento.dart';
-import '../../features/planner/domain/usecases/crear_categoria.dart';
 import '../../features/planner/domain/usecases/crear_evento.dart';
 import '../../features/planner/domain/usecases/eliminar_evento.dart';
 import '../../features/planner/domain/usecases/listar_categorias.dart';
@@ -53,9 +52,6 @@ Future<void> initDependencies() async {
   );
   sl.registerLazySingleton<ListarCategorias>(
     () => ListarCategorias(sl<AgendaRepository>()),
-  );
-  sl.registerLazySingleton<CrearCategoria>(
-    () => CrearCategoria(sl<AgendaRepository>()),
   );
 
   // Bloc (factory: cada pantalla crea su propia instancia)
