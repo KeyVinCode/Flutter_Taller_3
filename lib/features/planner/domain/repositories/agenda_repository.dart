@@ -16,6 +16,4 @@ abstract interface class AgendaRepository {
   Future<void> eliminarEvento({required int id, required int usuarioId});
 
   Future<List<Categoria>> listarCategorias({required int usuarioId});
-
-  Future<Categoria> crearCategoria(Categoria categoria);
 }

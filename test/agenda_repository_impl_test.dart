@@ -27,6 +27,8 @@ void main() {
                 'ubicacion': null,
                 'fecha_inicio': '2026-11-26T14:00:00Z',
                 'fecha_fin': '2026-11-26T15:00:00Z',
+                'estado': 'completado',
+                'prioridad': 'alta',
                 'created_at': null,
                 'updated_at': null,
               },
@@ -46,6 +48,8 @@ void main() {
     expect(eventos.single, isA<Evento>());
     expect(eventos.single.id, 8);
     expect(eventos.single.titulo, 'Revisión');
+    expect(eventos.single.estado, EstadoEvento.completado);
+    expect(eventos.single.prioridad, PrioridadEvento.alta);
   });
 
   test('convierte errores SQL y conserva el SQLSTATE', () async {

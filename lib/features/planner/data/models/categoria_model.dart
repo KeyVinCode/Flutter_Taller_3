@@ -22,22 +22,6 @@ class CategoriaModel extends Categoria {
     );
   }
 
-  factory CategoriaModel.fromEntity(Categoria categoria) {
-    return CategoriaModel(
-      id: categoria.id,
-      usuarioId: categoria.usuarioId,
-      nombre: categoria.nombre,
-      colorHex: categoria.colorHex,
-      createdAt: categoria.createdAt,
-    );
-  }
-
-  Map<String, Object?> toInsertJson() => {
-    'usuario_id': usuarioId,
-    'nombre': nombre,
-    'color_hex': colorHex,
-  };
-
   static int _asInt(Object? value) {
     if (value is int) return value;
     if (value is num) return value.toInt();

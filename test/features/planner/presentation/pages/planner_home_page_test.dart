@@ -16,7 +16,12 @@ import 'package:actividad_8flutter/main.dart';
 
 import '../fakes/fake_agenda_repository.dart';
 
-Evento _evento({int? id = 1, String titulo = 'Reunión de equipo'}) {
+Evento _evento({
+  int? id = 1,
+  String titulo = 'Reunión de equipo',
+  EstadoEvento estado = EstadoEvento.pendiente,
+  PrioridadEvento prioridad = PrioridadEvento.media,
+}) {
   final ahora = DateTime.now();
   return Evento(
     id: id,
@@ -24,6 +29,8 @@ Evento _evento({int? id = 1, String titulo = 'Reunión de equipo'}) {
     titulo: titulo,
     fechaInicio: DateTime(ahora.year, ahora.month, 15, 9),
     fechaFin: DateTime(ahora.year, ahora.month, 15, 10),
+    estado: estado,
+    prioridad: prioridad,
   );
 }
 
@@ -38,7 +45,7 @@ EventoBloc _crearBloc(FakeAgendaRepository repositorio) {
 }
 
 void _pantallaGrande(WidgetTester tester) {
-  tester.view.physicalSize = const Size(800, 1500);
+  tester.view.physicalSize = const Size(800, 1900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -173,6 +180,31 @@ void main() {
 
     expect(find.text('No se pudo eliminar el evento.'), findsOneWidget);
     expect(find.text('Reunión de equipo'), findsOneWidget);
+  });
+
+  testWidgets('filtra el listado por estado y prioridad', (tester) async {
+    await abrirHome(tester);
+    repositorio.eventos = <Evento>[
+      _evento(id: 1, titulo: 'Pendiente media'),
+      _evento(
+        id: 2,
+        titulo: 'Completada alta',
+        estado: EstadoEvento.completado,
+        prioridad: PrioridadEvento.alta,
+      ),
+    ];
+    bloc.add(const RecargarEventos());
+    await _procesarOperacion(tester);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Completado'));
+    await tester.pumpAndSettle();
+    expect(find.text('Completada alta'), findsOneWidget);
+    expect(find.text('Pendiente media'), findsNothing);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Alta'));
+    await tester.pumpAndSettle();
+    expect(find.text('Completada alta'), findsOneWidget);
+    expect(find.text('Pendiente media'), findsNothing);
   });
 
   testWidgets('cambiar de mes recarga el rango visible', (tester) async {

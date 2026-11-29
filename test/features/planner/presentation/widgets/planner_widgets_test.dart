@@ -31,7 +31,6 @@ void main() {
               nombre: 'Trabajo',
               colorHex: '#00897B',
             ),
-            ahora: DateTime(2026, 11, 1, 8),
           ),
         ),
       );
@@ -42,16 +41,25 @@ void main() {
       expect(find.text('Revisar avances del proyecto'), findsOneWidget);
       expect(find.text('Trabajo'), findsOneWidget);
       expect(find.text('Pendiente'), findsOneWidget);
+      expect(find.text('Prioridad Media'), findsOneWidget);
     });
 
-    testWidgets('indica cuando el evento ya finalizó', (tester) async {
+    testWidgets('muestra el estado completado y la prioridad alta', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _envolver(
-          EventCard(evento: _evento(), ahora: DateTime(2026, 11, 28, 12)),
+          EventCard(
+            evento: _evento(
+              estado: EstadoEvento.completado,
+              prioridad: PrioridadEvento.alta,
+            ),
+          ),
         ),
       );
 
-      expect(find.text('Finalizado'), findsOneWidget);
+      expect(find.text('Completado'), findsOneWidget);
+      expect(find.text('Prioridad Alta'), findsOneWidget);
     });
 
     testWidgets('invoca onEliminar desde el menú de acciones', (tester) async {
@@ -61,7 +69,6 @@ void main() {
         _envolver(
           EventCard(
             evento: _evento(),
-            ahora: DateTime(2026, 11, 1),
             onEliminar: () => eliminado = true,
           ),
         ),
@@ -77,37 +84,38 @@ void main() {
   });
 
   group('PlannerCalendar', () {
-    testWidgets('muestra el mes, resume eventos y reporta selección y navegación', (
-      tester,
-    ) async {
-      DateTime? diaSeleccionado;
-      DateTime? mesReportado;
+    testWidgets(
+      'muestra el mes, resume eventos y reporta selección y navegación',
+      (tester) async {
+        DateTime? diaSeleccionado;
+        DateTime? mesReportado;
 
-      await tester.pumpWidget(
-        _envolver(
-          PlannerCalendar(
-            mesInicial: DateTime(2026, 11),
-            hoy: DateTime(2026, 11, 1),
-            eventos: [_evento()],
-            onDiaSeleccionado: (dia) => diaSeleccionado = dia,
-            onMesCambiado: (mes) => mesReportado = mes,
+        await tester.pumpWidget(
+          _envolver(
+            PlannerCalendar(
+              mesInicial: DateTime(2026, 11),
+              hoy: DateTime(2026, 11, 1),
+              eventos: [_evento()],
+              onDiaSeleccionado: (dia) => diaSeleccionado = dia,
+              onMesCambiado: (mes) => mesReportado = mes,
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Noviembre 2026'), findsOneWidget);
-      expect(find.text('1 evento este mes'), findsOneWidget);
-      expect(find.text('Lun'), findsOneWidget);
+        expect(find.text('Noviembre 2026'), findsOneWidget);
+        expect(find.text('1 evento este mes'), findsOneWidget);
+        expect(find.text('Lun'), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('calendar-day-27')));
-      await tester.pump();
-      expect(diaSeleccionado, DateTime(2026, 11, 27));
+        await tester.tap(find.byKey(const ValueKey('calendar-day-27')));
+        await tester.pump();
+        expect(diaSeleccionado, DateTime(2026, 11, 27));
 
-      await tester.tap(find.byTooltip('Mes siguiente'));
-      await tester.pumpAndSettle();
-      expect(find.text('Diciembre 2026'), findsOneWidget);
-      expect(mesReportado, DateTime(2026, 12));
-    });
+        await tester.tap(find.byTooltip('Mes siguiente'));
+        await tester.pumpAndSettle();
+        expect(find.text('Diciembre 2026'), findsOneWidget);
+        expect(mesReportado, DateTime(2026, 12));
+      },
+    );
 
     testWidgets('respeta un día seleccionado externo', (tester) async {
       await tester.pumpWidget(
@@ -192,7 +200,9 @@ void main() {
       expect(reintentos, 1);
     });
 
-    testWidgets('LoadingView muestra el indicador y el mensaje', (tester) async {
+    testWidgets('LoadingView muestra el indicador y el mensaje', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _envolver(const LoadingView(mensaje: 'Cargando eventos...')),
       );
@@ -261,7 +271,13 @@ Widget _envolver(Widget child) => MaterialApp(
   home: Scaffold(body: child),
 );
 
-Evento _evento({String? ubicacion, String? descripcion, DateTime? inicio}) {
+Evento _evento({
+  String? ubicacion,
+  String? descripcion,
+  DateTime? inicio,
+  EstadoEvento estado = EstadoEvento.pendiente,
+  PrioridadEvento prioridad = PrioridadEvento.media,
+}) {
   final fechaInicio = inicio ?? DateTime(2026, 11, 27, 9);
   return Evento(
     id: 1,
@@ -272,5 +288,7 @@ Evento _evento({String? ubicacion, String? descripcion, DateTime? inicio}) {
     ubicacion: ubicacion,
     fechaInicio: fechaInicio,
     fechaFin: fechaInicio.add(const Duration(hours: 1)),
+    estado: estado,
+    prioridad: prioridad,
   );
 }

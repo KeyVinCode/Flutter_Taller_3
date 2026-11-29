@@ -67,6 +67,8 @@ class _EventoFormViewState extends State<_EventoFormView> {
 
   late DateTime _inicio;
   late DateTime _fin;
+  late EstadoEvento _estado;
+  late PrioridadEvento _prioridad;
   int? _categoriaSeleccionada;
 
   List<Categoria> _categorias = const <Categoria>[];
@@ -97,6 +99,8 @@ class _EventoFormViewState extends State<_EventoFormView> {
     _fin = evento == null
         ? inicioSugerido.add(const Duration(hours: 1))
         : evento.fechaFin.toLocal();
+    _estado = evento?.estado ?? EstadoEvento.pendiente;
+    _prioridad = evento?.prioridad ?? PrioridadEvento.media;
     _categoriaSeleccionada = evento?.categoriaId;
 
     _cargarCategorias();
@@ -209,6 +213,8 @@ class _EventoFormViewState extends State<_EventoFormView> {
       ubicacion: _textoOpcional(_ubicacion.text),
       fechaInicio: _inicio,
       fechaFin: _fin,
+      estado: _estado,
+      prioridad: _prioridad,
       createdAt: original?.createdAt,
       updatedAt: original?.updatedAt,
     );
@@ -332,6 +338,33 @@ class _EventoFormViewState extends State<_EventoFormView> {
               ],
               const SizedBox(height: 16),
               const _TituloSeccion(
+                icono: Icons.flag_outlined,
+                titulo: 'Estado y prioridad',
+              ),
+              const SizedBox(height: 12),
+              _SelectorOpcion<EstadoEvento>(
+                key: const ValueKey('estado-evento'),
+                label: 'Estado',
+                valor: _estado,
+                opciones: EstadoEvento.values,
+                etiqueta: (estado) => estado.etiqueta,
+                onChanged: _enviando
+                    ? null
+                    : (estado) => setState(() => _estado = estado),
+              ),
+              const SizedBox(height: 12),
+              _SelectorOpcion<PrioridadEvento>(
+                key: const ValueKey('prioridad-evento'),
+                label: 'Prioridad',
+                valor: _prioridad,
+                opciones: PrioridadEvento.values,
+                etiqueta: (prioridad) => prioridad.etiqueta,
+                onChanged: _enviando
+                    ? null
+                    : (prioridad) => setState(() => _prioridad = prioridad),
+              ),
+              const SizedBox(height: 16),
+              const _TituloSeccion(
                 icono: Icons.label_outline,
                 titulo: 'Categoría',
               ),
@@ -451,6 +484,50 @@ class _TituloSeccion extends StatelessWidget {
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
       ],
+    );
+  }
+}
+
+class _SelectorOpcion<T> extends StatelessWidget {
+  const _SelectorOpcion({
+    super.key,
+    required this.label,
+    required this.valor,
+    required this.opciones,
+    required this.etiqueta,
+    required this.onChanged,
+  });
+
+  final String label;
+  final T valor;
+  final List<T> opciones;
+  final String Function(T opcion) etiqueta;
+  final ValueChanged<T>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final seleccionar = onChanged;
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: const Icon(Icons.tune_outlined),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<T>(
+          value: valor,
+          isExpanded: true,
+          isDense: true,
+          items: [
+            for (final opcion in opciones)
+              DropdownMenuItem<T>(value: opcion, child: Text(etiqueta(opcion))),
+          ],
+          onChanged: seleccionar == null
+              ? null
+              : (opcion) {
+                  if (opcion != null) seleccionar(opcion);
+                },
+        ),
+      ),
     );
   }
 }

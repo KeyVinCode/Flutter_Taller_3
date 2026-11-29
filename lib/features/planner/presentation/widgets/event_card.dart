@@ -10,7 +10,7 @@ import 'event_status_chip.dart';
 /// Tarjeta reutilizable para mostrar un evento de la agenda.
 ///
 /// Muestra la fecha destacada, el rango horario, la ubicación, la categoría
-/// (con su color) y el estado calculado a partir de las fechas.
+/// (con su color), el estado y la prioridad del evento.
 class EventCard extends StatelessWidget {
   const EventCard({
     super.key,
@@ -20,7 +20,6 @@ class EventCard extends StatelessWidget {
     this.onTap,
     this.onEditar,
     this.onEliminar,
-    this.ahora,
   });
 
   final Evento evento;
@@ -32,18 +31,14 @@ class EventCard extends StatelessWidget {
   final VoidCallback? onEditar;
   final VoidCallback? onEliminar;
 
-  /// Fecha de referencia para calcular el estado (útil en pruebas).
-  final DateTime? ahora;
-
   @override
   Widget build(BuildContext context) {
-    final estado = EstadoEventoVisual.desde(evento, ahora: ahora);
     final color = _colorCategoria(context);
     final textTheme = Theme.of(context).textTheme;
     final categoriaActual = categoria;
     final descripcion = evento.descripcion?.trim() ?? '';
     final ubicacion = evento.ubicacion?.trim() ?? '';
-    final finalizado = estado == EstadoEventoVisual.finalizado;
+    final completado = evento.estado == EstadoEvento.completado;
 
     return Semantics(
       container: true,
@@ -51,7 +46,8 @@ class EventCard extends StatelessWidget {
       label:
           '${evento.titulo}. '
           '${DateFormatters.formatearRangoFechaHora(evento.fechaInicio, evento.fechaFin)}. '
-          '${estado.etiqueta}',
+          '${evento.estado.etiqueta}. '
+          'Prioridad ${evento.prioridad.etiqueta}.',
       child: Card(
         child: InkWell(
           onTap: onTap,
@@ -74,10 +70,8 @@ class EventCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.titleSmall?.copyWith(
-                          color: finalizado
-                              ? textTheme.bodySmall?.color
-                              : null,
-                          decoration: finalizado
+                          color: completado ? textTheme.bodySmall?.color : null,
+                          decoration: completado
                               ? TextDecoration.lineThrough
                               : null,
                         ),
@@ -111,7 +105,8 @@ class EventCard extends StatelessWidget {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          EventStatusChip(estado: estado),
+                          EventStatusChip(estado: evento.estado),
+                          EventPriorityChip(prioridad: evento.prioridad),
                           if (categoriaActual != null)
                             CategoryChip(
                               nombre: categoriaActual.nombre,
@@ -123,10 +118,7 @@ class EventCard extends StatelessWidget {
                   ),
                 ),
                 if (onEditar != null || onEliminar != null)
-                  _MenuAcciones(
-                    onEditar: onEditar,
-                    onEliminar: onEliminar,
-                  )
+                  _MenuAcciones(onEditar: onEditar, onEliminar: onEliminar)
                 else if (onTap != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 12, right: 8),
@@ -271,4 +263,3 @@ class _MenuAcciones extends StatelessWidget {
     );
   }
 }
-

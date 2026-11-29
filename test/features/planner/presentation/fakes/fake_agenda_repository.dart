@@ -80,7 +80,4 @@ class FakeAgendaRepository implements AgendaRepository {
     }
     return List<Categoria>.of(categorias);
   }
-
-  @override
-  Future<Categoria> crearCategoria(Categoria categoria) async => categoria;
 }

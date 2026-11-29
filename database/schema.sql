@@ -24,10 +24,25 @@ CREATE TABLE eventos (
     ubicacion     VARCHAR(200),
     fecha_inicio  TIMESTAMP    NOT NULL,
     fecha_fin     TIMESTAMP    NOT NULL,
+    estado        VARCHAR(20)  NOT NULL DEFAULT 'pendiente',
+    prioridad     VARCHAR(10)  NOT NULL DEFAULT 'media',
     created_at    TIMESTAMP    NOT NULL DEFAULT NOW(),
     updated_at    TIMESTAMP    NOT NULL DEFAULT NOW(),
-    CONSTRAINT chk_fechas CHECK (fecha_fin >= fecha_inicio)
+    CONSTRAINT chk_fechas CHECK (fecha_fin >= fecha_inicio),
+    CONSTRAINT chk_estado CHECK (estado IN ('pendiente', 'completado')),
+    CONSTRAINT chk_prioridad CHECK (prioridad IN ('baja', 'media', 'alta'))
 );
+
+-- Si la tabla `eventos` ya existe en Neon, aplica esta migración:
+-- ALTER TABLE eventos
+--   ADD COLUMN estado VARCHAR(20) NOT NULL DEFAULT 'pendiente'
+--     CHECK (estado IN ('pendiente', 'completado')),
+--   ADD COLUMN prioridad VARCHAR(10) NOT NULL DEFAULT 'media'
+--     CHECK (prioridad IN ('baja', 'media', 'alta'));
 
 CREATE INDEX idx_eventos_usuario_fecha ON eventos (usuario_id, fecha_inicio);
 CREATE INDEX idx_eventos_categoria     ON eventos (categoria_id);
+
+-- Después de crear el esquema y habilitar la Data API en Neon, ejecuta
+-- database/neon_setup.sql para crear el usuario demo, las categorías, los
+-- permisos del rol `authenticated` y las políticas RLS de demostración.

@@ -1,4 +1,5 @@
 import 'package:actividad_8flutter/features/planner/data/models/evento_model.dart';
+import 'package:actividad_8flutter/features/planner/domain/entities/evento.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -12,6 +13,8 @@ void main() {
       ubicacion: 'Sala 4',
       fechaInicio: DateTime.utc(2026, 11, 26, 14),
       fechaFin: DateTime.utc(2026, 11, 26, 15),
+      estado: EstadoEvento.completado,
+      prioridad: PrioridadEvento.alta,
       createdAt: DateTime.utc(2026, 11, 20, 10),
       updatedAt: DateTime.utc(2026, 11, 21, 11),
     );
@@ -24,6 +27,10 @@ void main() {
     expect(decoded.usuarioId, 3);
     expect(decoded.categoriaId, 2);
     expect(decoded.fechaInicio, DateTime.utc(2026, 11, 26, 14));
+    expect(decoded.estado, EstadoEvento.completado);
+    expect(decoded.prioridad, PrioridadEvento.alta);
+    expect(json['estado'], 'completado');
+    expect(json['prioridad'], 'alta');
   });
 
   test('permite serializar un evento nuevo sin identificadores generados', () {
@@ -39,5 +46,7 @@ void main() {
     expect(decoded.id, isNull);
     expect(decoded.createdAt, isNull);
     expect(decoded.updatedAt, isNull);
+    expect(decoded.estado, EstadoEvento.pendiente);
+    expect(decoded.prioridad, PrioridadEvento.media);
   });
 }
