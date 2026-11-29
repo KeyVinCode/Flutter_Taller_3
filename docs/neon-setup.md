@@ -160,6 +160,14 @@ La Data API necesita un JWT con el claim:
 }
 ```
 
+> El campo **ROLE** que muestra Better Auth (por ejemplo `user`) es el rol de la
+> aplicación, **no** el claim `role` del JWT. Neon Auth emite automáticamente
+> `"role": "authenticated"` para la Data API; no cambies ese campo a
+> `authenticated` en la pantalla del usuario.
+>
+> El **USER ID** que muestra esa pantalla es el UUID que viaja en el claim
+> `sub`. En la demo no tiene que coincidir con `public.usuarios.id = 1`.
+
 `PGUSER` y `PGPASSWORD` no sirven como token de la API.
 
 > No confundas `NEON_AUTH_URL` con `NEON_DATA_API_URL`: la primera se usa para
@@ -247,6 +255,35 @@ Copia el valor completo y guárdalo en una variable de la sesión de PowerShell:
 ```powershell
 $env:NEON_JWT = "eyJhbGciOi..."
 ```
+
+### Verificar los claims sin subir el token a internet
+
+Este bloque decodifica el payload localmente. No publiques el JWT ni lo pegues
+en `jwt.io` si contiene datos de tu proyecto.
+
+```powershell
+function Get-JwtPayload([string] $jwt) {
+    $part = $jwt.Split('.')[1].Replace('-', '+').Replace('_', '/')
+    switch ($part.Length % 4) {
+        2 { $part += '==' }
+        3 { $part += '=' }
+    }
+    $json = [Text.Encoding]::UTF8.GetString(
+        [Convert]::FromBase64String($part)
+    )
+    $json | ConvertFrom-Json
+}
+
+$payload = Get-JwtPayload $env:NEON_JWT
+$payload | Select-Object sub, role, exp
+
+if ($payload.role -ne 'authenticated') {
+    Write-Host "El JWT no trae role=authenticated. No uses este token."
+}
+```
+
+Debes ver `role: authenticated` y el UUID de tu usuario en `sub`. El `sub` puede
+ser distinto de `1`; eso es normal en esta demo.
 
 > El JWT vence aproximadamente a los 15 minutos. Si la API responde
 > `JWT token has expired`, vuelve a iniciar sesión y ejecuta Flutter con el token
